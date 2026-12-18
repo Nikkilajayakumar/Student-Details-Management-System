@@ -1,12 +1,12 @@
 # Student Details Management System v2.0
 
-A beginner-friendly student records project built with Python 3, SQLite, and the Python standard library. Use the browser-based frontend or the Tkinter desktop app.
+A beginner-friendly student records project with a browser app backed by MongoDB Atlas and a Tkinter desktop app backed by local SQLite.
 
 ## Features
 
 - Add, view, search, update, and delete student records
 - Validate required fields and prevent duplicate Register Numbers
-- Store records locally in `students.db`; add three demo records on first run
+- Seed three demo records when the selected database is empty
 - Cache student list and search reads in memory; successful changes refresh the cache
 - Export all records to `students_export.csv`
 - Responsive browser interface served by a local Python web server
@@ -14,17 +14,25 @@ A beginner-friendly student records project built with Python 3, SQLite, and the
 ## Requirements
 
 - Python 3.8 or newer
-- No third-party packages required
+- PyMongo (installed from `requirements.txt`)
+
+Install the dependency:
+
+```powershell
+py -m pip install -r requirements.txt
+```
 
 ## Run the Web App on Windows
 
-Open this folder in VS Code, open the integrated terminal, and run:
+Set `MONGODB_URI` to your MongoDB Atlas connection string, then run:
 
 ```powershell
 py web_app.py
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The server uses only Python's built-in modules.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The web app uses the `student_management` database by default; set `MONGODB_DATABASE` to use another database name.
+
+Create an Atlas cluster, a database user, and an IP access-list entry for the app's network. Keep the connection string private; never commit it to GitHub. Atlas creates the database and `students` collection automatically when the app first starts.
 
 ## Run the Desktop App
 
@@ -32,7 +40,7 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The server 
 py student_management.py
 ```
 
-The web and desktop apps use the same `students.db`. The database and exported CSV are created next to the Python files.
+The desktop app continues to use the local `students.db` file. It does not share records with the Atlas-backed browser app.
 
 ## Deploy on Render
 
@@ -41,4 +49,4 @@ Create a Render Web Service from the GitHub repository with Python 3, branch `ma
 - Build command: `pip install -r requirements.txt`
 - Start command: `python web_app.py`
 
-Attach a persistent disk mounted at `/var/data`, then add the environment variable `STUDENT_DB_PATH=/var/data/students.db`. The server reads Render's `PORT` variable automatically. Without the persistent disk, database changes may be lost when the service restarts or redeploys.
+Add the environment variable `MONGODB_URI` with your Atlas connection string. Optionally add `MONGODB_DATABASE=student_management`. The server reads Render's `PORT` variable automatically. No Render disk is needed for web records because they are stored in Atlas.

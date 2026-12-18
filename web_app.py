@@ -1,21 +1,21 @@
 """Local browser interface for the Student Details Management System."""
 
 import csv
-import io
 import json
 import mimetypes
 import os
-import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from pymongo.errors import DuplicateKeyError, PyMongoError
+
+from mongo_database import MongoStudentDatabase
 from student_management import (
     COLUMNS,
     COLUMN_LABELS,
     DEPARTMENTS,
     EXPORT_PATH,
-    StudentDatabase,
     YEARS,
 )
 
@@ -26,7 +26,7 @@ PORT = int(os.environ.get("PORT", os.environ.get("STUDENT_APP_PORT", "8000")))
 
 
 class StudentManagementHandler(BaseHTTPRequestHandler):
-    """Serve the web files and a small JSON API backed by SQLite."""
+    """Serve the web files and a small JSON API backed by MongoDB."""
 
     def do_GET(self):
         request = urlsplit(self.path)
@@ -48,9 +48,9 @@ class StudentManagementHandler(BaseHTTPRequestHandler):
             self.server.database.add_student(student)
         except ValueError as error:
             self._send_json(400, {"error": str(error)})
-        except sqlite3.IntegrityError:
+        except DuplicateKeyError:
             self._send_json(409, {"error": "That Register Number already exists."})
-        except sqlite3.Error:
+        except PyMongoError:
             self._send_json(500, {"error": "The student could not be saved to the database."})
         else:
             self._send_json(201, {"message": "Student added."})
@@ -65,11 +65,11 @@ class StudentManagementHandler(BaseHTTPRequestHandler):
             self.server.database.update_student(register_number, student)
         except ValueError as error:
             self._send_json(400, {"error": str(error)})
-        except sqlite3.IntegrityError:
+        except DuplicateKeyError:
             self._send_json(409, {"error": "Another student already uses that Register Number."})
         except LookupError as error:
             self._send_json(404, {"error": str(error)})
-        except sqlite3.Error:
+        except PyMongoError:
             self._send_json(500, {"error": "The student could not be updated."})
         else:
             self._send_json(200, {"message": "Student updated."})
@@ -83,7 +83,7 @@ class StudentManagementHandler(BaseHTTPRequestHandler):
             self.server.database.delete_student(register_number)
         except LookupError as error:
             self._send_json(404, {"error": str(error)})
-        except sqlite3.Error:
+        except PyMongoError:
             self._send_json(500, {"error": "The student could not be deleted."})
         else:
             self._send_json(200, {"message": "Student deleted."})
@@ -94,7 +94,7 @@ class StudentManagementHandler(BaseHTTPRequestHandler):
             database = self.server.database
             students = database.get_students(search_text)
             all_students = database.get_students()
-        except sqlite3.Error:
+        except PyMongoError:
             self._send_json(500, {"error": "Could not load student records."})
             return
 
@@ -113,7 +113,7 @@ class StudentManagementHandler(BaseHTTPRequestHandler):
                 writer.writerow(COLUMN_LABELS)
                 writer.writerows(self.server.database.get_students())
             content = EXPORT_PATH.read_bytes()
-        except (OSError, sqlite3.Error, csv.Error):
+        except (OSError, PyMongoError, csv.Error):
             self._send_json(500, {"error": "Could not export the student records."})
             return
 
@@ -191,11 +191,15 @@ class StudentManagementHandler(BaseHTTPRequestHandler):
 
 
 def main():
+    database = None
     try:
+        database = MongoStudentDatabase()
         server = ThreadingHTTPServer((HOST, PORT), StudentManagementHandler)
-        server.database = StudentDatabase()
-    except (OSError, sqlite3.Error) as error:
+        server.database = database
+    except (OSError, PyMongoError, RuntimeError) as error:
         print(f"Could not start the student web app: {error}")
+        if database is not None:
+            database.close()
         return
 
     print(f"Student Details Management System is running at http://{HOST}:{PORT}")
@@ -205,6 +209,7 @@ def main():
         print("\nStopping the student web app...")
     finally:
         server.server_close()
+        database.close()
 
 
 if __name__ == "__main__":
