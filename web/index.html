@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b43">
+  <title>Student Directory | Student Details Management System</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Student Details Management home">
+      <span class="brand-mark" aria-hidden="true">SD</span>
+      <span class="brand-copy"><strong>STUDENT DETAILS</strong><small>Management System v2.0</small></span>
+    </a>
+    <div class="topbar-tools">
+      <span class="connection-status"><span class="connection-dot"></span>SQLite connected</span>
+      <button class="button button-export" id="export-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+        Export CSV
+      </button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">B.TECH / AI &amp; DATA SCIENCE</p>
+        <h1>Student directory</h1>
+        <p class="heading-note">Academic records <span aria-hidden="true">/</span> Python Development</p>
+      </div>
+      <button class="button button-primary" id="new-student-button" type="button">
+        <span class="plus-icon" aria-hidden="true">+</span> New student
+      </button>
+    </section>
+
+    <section class="metrics" aria-label="Student summary">
+      <article class="metric metric-total">
+        <span class="metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-5.5a3.5 3.5 0 0 1 0 6.8M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35" /></svg>
+        </span>
+        <span class="metric-label">Students registered</span>
+        <strong class="metric-value" id="stat-total">--</strong>
+      </article>
+      <article class="metric metric-departments">
+        <span class="metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-3h4v3" /></svg>
+        </span>
+        <span class="metric-label">Departments represented</span>
+        <strong class="metric-value" id="stat-departments">--</strong>
+      </article>
+      <article class="metric metric-first-year">
+        <span class="metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2ZM9 7h7M9 11h7" /></svg>
+        </span>
+        <span class="metric-label">First-year students</span>
+        <strong class="metric-value" id="stat-first-year">--</strong>
+      </article>
+    </section>
+
+    <section class="workspace-grid">
+      <aside class="panel editor-panel" aria-labelledby="editor-title">
+        <div class="panel-heading editor-heading">
+          <div>
+            <p class="panel-kicker">RECORD EDITOR</p>
+            <h2 id="editor-title">New student</h2>
+          </div>
+          <span class="editor-badge" id="editor-badge">Ready</span>
+        </div>
+
+        <form id="student-form" novalidate>
+          <label class="field">
+            <span>Register number <b>*</b></span>
+            <input id="register-number" name="register_number" type="text" placeholder="e.g. 23AD078" maxlength="24" autocomplete="off" required>
+          </label>
+          <label class="field">
+            <span>Student name <b>*</b></span>
+            <input id="student-name" name="student_name" type="text" placeholder="Full name" maxlength="100" required>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Department <b>*</b></span>
+              <select id="department" name="department" required>
+                <option value="">Select</option>
+                <option>AI &amp; DS</option><option>CSE</option><option>ECE</option>
+                <option>EEE</option><option>MECH</option><option>IT</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Year <b>*</b></span>
+              <select id="year" name="year" required>
+                <option value="">Select</option>
+                <option>1st</option><option>2nd</option><option>3rd</option><option>4th</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Email or phone <small>OPTIONAL</small></span>
+            <input id="contact" name="contact" type="text" placeholder="student@example.com" maxlength="120" autocomplete="off">
+          </label>
+          <div class="form-actions">
+            <button class="button button-primary form-submit" id="save-button" type="submit">Add student</button>
+            <button class="button button-quiet" id="clear-button" type="button">Clear</button>
+          </div>
+        </form>
+        <p class="required-note"><b>*</b> Required fields</p>
+      </aside>
+
+      <section class="panel directory-panel" aria-labelledby="directory-title">
+        <div class="panel-heading directory-heading">
+          <div>
+            <p class="panel-kicker">RECORDS</p>
+            <h2 id="directory-title">Student directory</h2>
+          </div>
+          <span class="result-count" id="result-count">Loading...</span>
+        </div>
+
+        <div class="directory-tools">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input id="search-input" type="search" placeholder="Search name or register number" autocomplete="off" aria-label="Search by name or register number">
+          </label>
+          <select id="department-filter" class="department-filter" aria-label="Filter by department">
+            <option value="">All departments</option>
+            <option>AI &amp; DS</option><option>CSE</option><option>ECE</option>
+            <option>EEE</option><option>MECH</option><option>IT</option>
+          </select>
+          <button class="button button-quiet show-all-button" id="show-all-button" type="button">Show all</button>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Register number</th>
+                <th scope="col">Student name</th>
+                <th scope="col">Department</th>
+                <th scope="col">Year</th>
+                <th scope="col">Email or phone</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="student-rows"></tbody>
+          </table>
+        </div>
+        <div class="directory-footnote">
+          <span><i class="cache-dot"></i> Results cached in memory</span>
+          <span id="visible-count">0 shown</span>
+        </div>
+      </section>
+    </section>
+    <p class="app-status" id="app-status" role="status" aria-live="polite">Connecting to local database...</p>
+  </main>
+
+  <dialog class="confirm-dialog" id="delete-dialog" aria-labelledby="delete-title">
+    <form method="dialog">
+      <span class="dialog-mark" aria-hidden="true">!</span>
+      <h2 id="delete-title">Delete this student?</h2>
+      <p id="delete-message">This record will be permanently removed.</p>
+      <div class="dialog-actions">
+        <button class="button button-quiet" value="cancel">Cancel</button>
+        <button class="button button-danger" id="confirm-delete-button" type="button">Delete record</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
