@@ -27,12 +27,14 @@ py -m pip install -r requirements.txt
 Set `MONGODB_URI` to your MongoDB Atlas connection string, then run:
 
 ```powershell
+Copy-Item .env.example .env
+# Edit .env and set MONGODB_URI to your Atlas connection string.
 py web_app.py
 ```
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The web app uses the `student_management` database by default; set `MONGODB_DATABASE` to use another database name.
 
-Create an Atlas cluster, a database user, and an IP access-list entry for the app's network. Keep the connection string private; never commit it to GitHub. Atlas creates the database and `students` collection automatically when the app first starts.
+Install dependencies first with `py -m pip install -r requirements.txt`. Create an Atlas cluster, a database user, and an IP access-list entry for the app's network. Keep `.env` and its connection string private; never commit it to GitHub. Atlas creates the database and `students` collection automatically when the app first starts.
 
 ## Run the Desktop App
 
@@ -49,4 +51,4 @@ Create a Render Web Service from the GitHub repository with Python 3, branch `ma
 - Build command: `pip install -r requirements.txt`
 - Start command: `python web_app.py`
 
-Add the environment variable `MONGODB_URI` with your Atlas connection string. Optionally add `MONGODB_DATABASE=student_management`. The server reads Render's `PORT` variable automatically. No Render disk is needed for web records because they are stored in Atlas.
+Add the environment variable `MONGODB_URI` with your Atlas connection string. Optionally add `MONGODB_DATABASE=student_management`. The server reads Render's `PORT` variable automatically. No Render disk is needed for web records because they are stored in Atlas. The committed `.env.example` is only a template; Render should use its Environment settings, not a `.env` file.

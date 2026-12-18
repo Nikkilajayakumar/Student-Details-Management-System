@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from dotenv import load_dotenv
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from mongo_database import MongoStudentDatabase
@@ -21,6 +22,7 @@ from student_management import (
 
 
 WEB_ROOT = Path(__file__).resolve().with_name("web")
+load_dotenv(Path(__file__).resolve().with_name(".env"))
 HOST = "0.0.0.0"
 PORT = int(os.environ.get("PORT", os.environ.get("STUDENT_APP_PORT", "8000")))
 
