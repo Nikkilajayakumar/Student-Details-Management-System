@@ -6,9 +6,15 @@ A small desktop CRUD application built with Python's standard library.
 import csv
 import os
 import sqlite3
-import tkinter as tk
 from pathlib import Path
-from tkinter import messagebox, ttk
+
+try:
+    import tkinter as tk
+    from tkinter import messagebox, ttk
+except ImportError:
+    tk = None
+    messagebox = None
+    ttk = None
 
 
 APP_TITLE = "Student Details Management System v2.0"
@@ -393,6 +399,9 @@ class StudentManagementApp:
 
 
 def main():
+    if tk is None:
+        print("Tkinter is unavailable. Use web_app.py to run the browser version.")
+        return
     root = tk.Tk()
     try:
         StudentManagementApp(root)
