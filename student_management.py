@@ -4,6 +4,7 @@ A small desktop CRUD application built with Python's standard library.
 """
 
 import csv
+import os
 import sqlite3
 import tkinter as tk
 from pathlib import Path
@@ -15,7 +16,9 @@ DEPARTMENTS = ("AI & DS", "CSE", "ECE", "EEE", "MECH", "IT")
 YEARS = ("1st", "2nd", "3rd", "4th")
 COLUMNS = ("register_number", "student_name", "department", "year", "contact")
 COLUMN_LABELS = ("Register Number", "Student Name", "Department", "Year", "Email or Phone")
-DATABASE_PATH = Path(__file__).resolve().with_name("students.db")
+DATABASE_PATH = Path(
+    os.environ.get("STUDENT_DB_PATH", Path(__file__).resolve().with_name("students.db"))
+).expanduser()
 EXPORT_PATH = Path(__file__).resolve().with_name("students_export.csv")
 
 

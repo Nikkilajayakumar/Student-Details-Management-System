@@ -33,3 +33,12 @@ py student_management.py
 ```
 
 The web and desktop apps use the same `students.db`. The database and exported CSV are created next to the Python files.
+
+## Deploy on Render
+
+Create a Render Web Service from the GitHub repository with Python 3, branch `main`, and the root directory left blank. Set these commands:
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `python web_app.py`
+
+Attach a persistent disk mounted at `/var/data`, then add the environment variable `STUDENT_DB_PATH=/var/data/students.db`. The server reads Render's `PORT` variable automatically. Without the persistent disk, database changes may be lost when the service restarts or redeploys.

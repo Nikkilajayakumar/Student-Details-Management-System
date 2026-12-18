@@ -21,8 +21,8 @@ from student_management import (
 
 
 WEB_ROOT = Path(__file__).resolve().with_name("web")
-HOST = "127.0.0.1"
-PORT = int(os.environ.get("STUDENT_APP_PORT", "8000"))
+HOST = "0.0.0.0"
+PORT = int(os.environ.get("PORT", os.environ.get("STUDENT_APP_PORT", "8000")))
 
 
 class StudentManagementHandler(BaseHTTPRequestHandler):
